@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài 5 JS - Kiểm Tra Dữ Liệu Form</title>
+    <style>
+        :root {
+            --bg-color: #fdf6f9;
+            --card-bg: #ffffff;
+            --primary-color: #7b5293;
+            --primary-hover: #653f7c;
+            --accent-color: #f2e6f7;
+            --text-main: #333333;
+            --text-muted: #666666;
+            --error-color: #d9534f;
+            --success-color: #3d8b7d;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 30px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .form-card {
+            background-color: var(--card-bg);
+            width: 100%;
+            max-width: 440px;
+            padding: 35px 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06);
+            border: 1px solid var(--accent-color);
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-size: 22px;
+            margin: 0 0 6px 0;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin: 0 0 25px 0;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-main);
+        }
+
+        input {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1px solid #e0d1eb;
+            border-radius: 8px;
+            font-size: 14px;
+            box-sizing: border-box;
+            background-color: #fefcfd;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(123, 82, 147, 0.1);
+        }
+
+        /* Trạng thái hợp lệ / lỗi của input */
+        input.success {
+            border-color: var(--success-color);
+        }
+
+        input.error {
+            border-color: var(--error-color);
+        }
+
+        .error-message {
+            font-size: 12px;
+            color: var(--error-color);
+            margin-top: 5px;
+            display: none;
+        }
+
+        .success-message {
+            font-size: 12px;
+            color: var(--success-color);
+            margin-top: 5px;
+            display: none;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        #form-alert {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            text-align: center;
+            display: none;
+        }
+
+        #form-alert.success {
+            background-color: #e6f4ea;
+            color: #137333;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="form-card">
+        <h1>Đăng Ký Tài Khoản</h1>
+        <p class="subtitle">Thực hành kiểm tra dữ liệu Form trực tiếp (Validation)</p>
+
+        <form id="signup-form">
+            <!-- Tên tài khoản -->
+            <div class="form-group">
+                <label for="username">Tên người dùng</label>
+                <input type="text" id="username" placeholder="Nhập ít nhất 3 ký tự...">
+                <div class="error-message" id="username-error">Tên tài khoản phải có ít nhất 3 ký tự.</div>
+            </div>
+
+            <!-- Email -->
+            <div class="form-group">
+                <label for="email">Địa chỉ Email</label>
+                <input type="text" id="email" placeholder="example@gmail.com">
+                <div class="error-message" id="email-error">Địa chỉ email không hợp lệ.</div>
+            </div>
+
+            <!-- Mật khẩu -->
+            <div class="form-group">
+                <label for="password">Mật khẩu</label>
+                <input type="password" id="password" placeholder="Tối thiểu 6 ký tự, gồm chữ và số...">
+                <div class="error-message" id="password-error">Mật khẩu phải có ít nhất 6 ký tự.</div>
+            </div>
+
+            <!-- Xác nhận mật khẩu -->
+            <div class="form-group">
+                <label for="confirm-password">Xác nhận mật khẩu</label>
+                <input type="password" id="confirm-password" placeholder="Nhập lại mật khẩu...">
+                <div class="error-message" id="confirm-error">Mật khẩu xác nhận không khớp.</div>
+            </div>
+
+            <button type="submit" class="btn-submit">Đăng Ký Ngay</button>
+            <div id="form-alert">Đăng ký tài khoản thành công!</div>
+        </form>
+    </div>
+
+    <script>
+        const form = document.getElementById('signup-form');
+        const username = document.getElementById('username');
+        const email = document.getElementById('email');
+        const password = document.getElementById('password');
+        const confirmPassword = document.getElementById('confirm-password');
+        const formAlert = document.getElementById('form-alert');
+
+        // Hàm hiển thị lỗi
+        function showError(input, errorElementId, message) {
+            input.classList.remove('success');
+            input.classList.add('error');
+            const errorDiv = document.getElementById(errorElementId);
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        // Hàm hiển thị thành công
+        function showSuccess(input, errorElementId) {
+            input.classList.remove('error');
+            input.classList.add('success');
+            document.getElementById(errorElementId).style.display = 'none';
+        }
+
+        // Kiểm tra Username
+        function validateUsername() {
+            const val = username.value.trim();
+            if (val.length < 3) {
+                showError(username, 'username-error', 'Tên tài khoản phải có ít nhất 3 ký tự.');
+                return false;
+            } else {
+                showSuccess(username, 'username-error');
+                return true;
+            }
+        }
+
+        // Kiểm tra Email bằng Regex
+        function validateEmail() {
+            const val = email.value.trim();
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(val)) {
+                showError(email, 'email-error', 'Địa chỉ email không hợp lệ (ví dụ: name@gmail.com).');
+                return false;
+            } else {
+                showSuccess(email, 'email-error');
+                return true;
+            }
+        }
+
+        // Kiểm tra Password
+        function validatePassword() {
+            const val = password.value;
+            if (val.length < 6) {
+                showError(password, 'password-error', 'Mật khẩu phải có ít nhất 6 ký tự.');
+                return false;
+            } else {
+                showSuccess(password, 'password-error');
+                return true;
+            }
+        }
+
+        // Kiểm tra Xác nhận mật khẩu
+        function validateConfirmPassword() {
+            const val = confirmPassword.value;
+            if (val !== password.value || val === '') {
+                showError(confirmPassword, 'confirm-error', 'Mật khẩu xác nhận không khớp.');
+                return false;
+            } else {
+                showSuccess(confirmPassword, 'confirm-error');
+                return true;
+            }
+        }
+
+        // Lắng nghe sự kiện input trực tiếp theo thời gian thực
+        username.addEventListener('input', validateUsername);
+        email.addEventListener('input', validateEmail);
+        password.addEventListener('input', () => {
+            validatePassword();
+            if (confirmPassword.value !== '') validateConfirmPassword();
+        });
+        confirmPassword.addEventListener('input', validateConfirmPassword);
+
+        // Xử lý sự kiện khi submit form
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const isUserValid = validateUsername();
+            const isEmailValid = validateEmail();
+            const isPassValid = validatePassword();
+            const isConfirmValid = validateConfirmPassword();
+
+            if (isUserValid && isEmailValid && isPassValid && isConfirmValid) {
+                formAlert.textContent = '🎉 Đăng ký tài khoản thành công!';
+                formAlert.className = 'success';
+                form.reset();
+                username.classList.remove('success');
+                email.classList.remove('success');
+                password.classList.remove('success');
+                confirmPassword.classList.remove('success');
+            } else {
+                formAlert.style.display = 'none';
+            }
+        });
+    </script>
+
+</body>
+</html>
